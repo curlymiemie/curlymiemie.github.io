@@ -1,0 +1,7 @@
+{
+  "appId": "io.github.curlymiemie.six",
+  "appName": "六捲咩疊疊消",
+  "webDir": "www",
+  "backgroundColor": "#15171f",
+  "ios": { "contentInset": "never" }
+}
