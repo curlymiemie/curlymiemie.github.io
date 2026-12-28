@@ -585,14 +585,15 @@ const TPL=[
  {t:'line',o:[0,1,2,3,4,5].map(i=>[0,2*i]),cl:0,k:4},
  {t:'line',o:[0,1,2,3,4,5].map(i=>[i,i]),cl:0,k:4},
  {t:'line',o:[0,1,2,3,4,5].map(i=>[i,-i]),cl:0,k:4}];
+function reach(g){const s=new Set;for(let r=RN-1;r>=0;r--)for(let X=r&1;X<XW;X+=2)if(!g[r][X]&&(r===RN-1||s.has((r+1)*XW+X-1)&&X>0||s.has((r+1)*XW+X+1)&&X<XW-1))s.add(r*XW+X);return s}
 function hints(g){
-  const out=[];
+  const out=[],R=reach(g);
   for(let r=-1;r<LIM;r++)for(let X=-4;X<XW+4;X++)for(const T of TPL){
     const cells=T.o.map(([a,b])=>[r+a,X+b]);
     if(!cells.every(([a,b])=>valid(a,b)&&a<LIM))continue;
     let col=-2,n=0,ok=true;
     for(const[a,b]of cells){const o=g[a][b];if(!o)continue;if(o.die||o.c<0||(col>=0&&o.c!==col)){ok=false;break}col=o.c;n++}
-    if(!ok||n<T.k||n>5)continue;
+    if(!ok||n<T.k||n>5||cells.some(([a,b])=>!g[a][b]&&!R.has(a*XW+b)))continue;
     out.push({t:T.t,cl:T.cl,c:col,n,cells,miss:cells.filter(([a,b])=>!g[a][b]),lo:Math.max(...cells.map(q=>q[0]))});
   }
   out.sort((a,b)=>b.n-a.n||SH[b.t].v-SH[a.t].v||a.lo-b.lo);
