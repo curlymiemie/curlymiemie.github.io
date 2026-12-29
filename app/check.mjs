@@ -1,0 +1,28 @@
+// 連到模擬器裡的 App，實際按一輪，把量到的結果印出來
+const T = await (await fetch('http://127.0.0.1:9222/json')).json(), pg = T.find(t => t.type === 'page');
+const ws = new WebSocket(pg.webSocketDebuggerUrl); await new Promise((a, b) => { ws.onopen = a; ws.onerror = b; });
+let n = 0; const w = {}, errs = [];
+ws.onmessage = e => { const m = JSON.parse(e.data); if (w[m.id]) w[m.id](m); if (m.method === 'Runtime.exceptionThrown') errs.push(m.params.exceptionDetails.exception?.description?.slice(0, 200) || m.params.exceptionDetails.text); };
+const send = (method, params = {}) => new Promise(r => { w[++n] = r; ws.send(JSON.stringify({ id: n, method, params })); });
+const ev = async x => { const r = (await send('Runtime.evaluate', { expression: x, awaitPromise: true, returnByValue: true })).result; if (r.exceptionDetails) throw new Error(JSON.stringify(r.exceptionDetails).slice(0, 400)); return r.result.value; };
+const wait = ms => new Promise(r => setTimeout(r, ms)), out = (k, v) => console.log('檢查｜' + k + '：' + JSON.stringify(v));
+const tap = s => ev(`document.querySelector('${s}').click()`);
+const rect = s => ev(`(()=>{const r=document.querySelector('${s}').getBoundingClientRect();return[r.left,r.top,r.right,r.bottom].map(Math.round)})()`);
+await send('Runtime.enable');
+out('網址', await ev('location.href'));
+out('畫面', await ev(`(()=>{const d=document.createElement('div');d.style.cssText='position:fixed;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';document.body.appendChild(d);const c=getComputedStyle(d),o={寬:innerWidth,高:innerHeight,螢幕高:screen.height,安全邊:[c.paddingTop,c.paddingRight,c.paddingBottom,c.paddingLeft]};d.remove();return o})()`));
+out('字型', await ev(`document.fonts.ready.then(()=>[...document.fonts].filter(f=>f.status==='loaded').length)`));
+out('選單', await ev(`document.querySelector('#menu .card').innerText.split('\\n').filter(Boolean).slice(0,12).join('/')`));
+out('隱私權連結', await ev(`!!document.querySelector('#menu a[href="privacy.html"]')`));
+out('分享功能', await ev(`[typeof navigator.share,typeof (navigator.clipboard||{}).writeText]`));
+await tap('#bSolo'); await wait(5000);
+for (const s of ['h1', '#bPause', '#cv1', '#kD', '#kL', '#kR']) out('位置 ' + s, await rect(s));
+out('分數', await ev(`document.body.innerText.includes('分數')||document.body.innerText.includes('Score')`));
+await tap('#bPause'); await wait(300); await tap('#bQuit'); await wait(500);
+await tap('#bOnline'); await ev(`document.querySelector('#inName').value='test';document.querySelector('#inCode').value='T'+Math.random().toString(36).slice(2,7).toUpperCase()`); await tap('#bJoin'); await wait(9000);
+out('連線', await ev(`[document.querySelector('#wait').hidden,document.querySelector('#waitMsg').innerText,document.querySelector('#lobbyNote').innerText]`));
+await tap('#bLeave'); await wait(300);
+await ev(`document.querySelector('#menu a[href="privacy.html"]').click()`); await wait(1500);
+out('隱私權頁', await ev(`[document.title,!!document.querySelector('a[href="index.html"]')]`)); await ev(`document.querySelector('a[href="index.html"]').click()`); await wait(2500);
+out('回得去遊戲', await ev(`!!document.querySelector('#menu')&&!document.querySelector('#menu').hidden`));
+out('錯誤', errs); process.exit(errs.length ? 1 : 0);

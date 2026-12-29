@@ -75,6 +75,7 @@ jobs:
           xcrun simctl launch $D io.github.curlymiemie.six
           sleep 25; xcrun simctl io $D screenshot shots/ios-1.png
           xcrun simctl spawn $D launchctl list | grep curlymiemie
+          swift ocr.swift shots/ios-1.png
         shell: bash -eo pipefail {0}
       - uses: actions/upload-artifact@v4
         if: always()
