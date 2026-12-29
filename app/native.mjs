@@ -11,5 +11,5 @@ if (process.argv[2] === 'android') {
 } else {
   edit('ios/App/App.xcodeproj/project.pbxproj', [[/CURRENT_PROJECT_VERSION = 1;/g, `CURRENT_PROJECT_VERSION = ${code};`], [/MARKETING_VERSION = 1\.0;/g, `MARKETING_VERSION = ${ver};`]]);
   // 只用系統內建的加密連線，送審時不用再填出口管制問卷
-  edit('ios/App/App/Info.plist', [[/<key>CFBundleDevelopmentRegion<\/key>\s*<string>en<\/string>/, '<key>CFBundleDevelopmentRegion</key>\n\t<string>zh-Hant</string>\n\t<key>CFBundleLocalizations</key>\n\t<array><string>zh-Hant</string><string>en</string></array>\n\t<key>ITSAppUsesNonExemptEncryption</key>\n\t<false/>'], [/<string>armv7<\/string>/, '<string>arm64</string>']]);
+  edit('ios/App/App/Info.plist', [[/<key>CFBundleDevelopmentRegion<\/key>\s*<string>en<\/string>/, '<key>CFBundleDevelopmentRegion</key>\n\t<string>zh-Hant</string>\n\t<key>CFBundleLocalizations</key>\n\t<array><string>zh-Hant</string><string>en</string><string>ja</string></array>\n\t<key>ITSAppUsesNonExemptEncryption</key>\n\t<false/>'], [/<string>armv7<\/string>/, '<string>arm64</string>']]);
 }

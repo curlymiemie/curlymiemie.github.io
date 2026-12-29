@@ -12,9 +12,10 @@ const put = (from, to, list) => {
 put('index.html', 'index.html', [
   ['<details>\n      <summary class="lbl sm">詳細規則</summary>', '<p class="note" style="margin:14px 0"><a href="privacy.html" style="color:inherit">隱私權說明</a></p>\n    <details>\n      <summary class="lbl sm">詳細規則</summary>'],
   ['const EN={', 'const EN={"隱私權說明":"Privacy policy",'],
+  ['const JA={', 'const JA={"隱私權說明":"プライバシーポリシー",'],
 ]);
 put('privacy.html', 'privacy.html', [
   ['padding:24px;', 'padding:calc(env(safe-area-inset-top) + 24px) 24px calc(env(safe-area-inset-bottom) + 24px);'],
   ['initial-scale=1"', 'initial-scale=1,viewport-fit=cover"'],
-  ['<h1>', '<p><a href="index.html">‹ 回到遊戲 Back to game</a></p>\n<h1>'],
+  ['<h1>六捲咩', '<p><a href="index.html">‹ 回到遊戲 ゲームにもどる</a></p>\n<h1>六捲咩'],
 ]);
