@@ -1,17 +1,19 @@
 {
-  "name": "zhuzhu6-app",
+  "name": "miemie-six-app",
   "private": true,
   "version": "1.0.0",
   "scripts": {
-    "www": "rm -rf www && mkdir www && cp ../index.html ../*.mp3 ../mqtt.min.js ../mqtt-LICENSE.md ../icon-*.png ../manifest.webmanifest ../privacy.html www/"
+    "www": "node www.mjs",
+    "android": "npm run www && cap add android && node native.mjs android && capacitor-assets generate --android --iconBackgroundColor \"#1c2134\" --splashBackgroundColor \"#15171f\"",
+    "ios": "npm run www && cap add ios && node native.mjs ios && capacitor-assets generate --ios --iconBackgroundColor \"#1c2134\" --splashBackgroundColor \"#15171f\""
   },
   "dependencies": {
-    "@capacitor/android": "^7.0.0",
-    "@capacitor/core": "^7.0.0",
-    "@capacitor/ios": "^7.0.0"
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/ios": "^9.2.1"
   },
   "devDependencies": {
     "@capacitor/assets": "^3.0.5",
-    "@capacitor/cli": "^7.0.0"
+    "@capacitor/cli": "^9.2.1"
   }
 }
