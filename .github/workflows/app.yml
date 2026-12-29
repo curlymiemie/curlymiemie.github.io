@@ -26,6 +26,10 @@ jobs:
           B=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
           $B/aapt2 dump badging android/app/build/outputs/apk/debug/app-debug.apk | grep -E "^package|targetSdk|minSdk|sdkVersion|uses-permission|application-label:"
           ls -l android/app/build/outputs/bundle/release/
+      - name: 開啟模擬器加速
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - name: 在模擬器打開，拍照
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -36,12 +40,13 @@ jobs:
           working-directory: app
           script: bash emu.sh
       - uses: actions/upload-artifact@v4
+        if: always()
         with: { name: android, path: "app/android/app/build/outputs/apk/debug/app-debug.apk\napp/android/app/build/outputs/bundle/release/*.aab", retention-days: 30 }
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: android-shots, path: app/shots, retention-days: 14 }
   ios:
-    runs-on: macos-26
+    runs-on: macos-15-intel
     timeout-minutes: 40
     defaults: { run: { working-directory: app } }
     steps:
@@ -50,6 +55,10 @@ jobs:
         with: { node-version: 24 }
       - run: npm ci
       - run: npm run ios
+      - name: 選最新的 Xcode（蘋果規定 26 以上）
+        run: |
+          ls -d /Applications/Xcode*.app
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_2[6-9]*.app | sort -V | tail -1)"
       - name: 正式版（實機用，還沒簽章）
         run: |
           xcodebuild -version
