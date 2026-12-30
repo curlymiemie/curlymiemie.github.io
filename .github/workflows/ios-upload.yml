@@ -26,6 +26,7 @@ jobs:
           [[ "$ISSUER_ID" =~ ^[0-9a-fA-F-]{36}$ ]] || { echo "::error::ASC_ISSUER_ID 沒放或格式不對（36 碼）"; ok=0; }
           umask 077; printf '%s\n' "$KEY_P8" > "$RUNNER_TEMP/key.p8"
           openssl pkey -in "$RUNNER_TEMP/key.p8" -noout 2>/dev/null || { echo "::error::ASC_KEY_P8 沒放或沒有整段貼上（要包含 BEGIN 和 END 那兩行）"; ok=0; }
+          rm -f "$RUNNER_TEMP/key.p8"
           [ $ok = 1 ]
       - uses: actions/setup-node@v4
         with: { node-version: 24 }
@@ -37,7 +38,10 @@ jobs:
           xcodebuild -version
           xcodebuild -project ios/App/App.xcodeproj -scheme App -sdk iphoneos -configuration Release -destination 'generic/platform=iOS' -archivePath build/App.xcarchive CODE_SIGNING_ALLOWED=NO DEVELOPMENT_TEAM="$TEAM_ID" archive | tail -5
       - name: 簽章並上傳
+        env:
+          KEY_P8: ${{ secrets.ASC_KEY_P8 }}
         run: |
+          umask 077; printf '%s\n' "$KEY_P8" > "$RUNNER_TEMP/key.p8"; unset KEY_P8  # 要用時才寫出來，前面跑套件時碰不到
           cat > build/export.plist <<P
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">

@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import { fonts } from './fonts.mjs';
 fs.rmSync('www', { recursive: true, force: true });
 fs.mkdirSync('www');
-for (const f of fs.readdirSync('..')) if (/\.mp3$|^icon-.*\.png$|^(mqtt\.min\.js|mqtt-LICENSE\.md|manifest\.webmanifest)$/.test(f)) fs.copyFileSync('../' + f, 'www/' + f);
+for (const f of fs.readdirSync('..')) if (/\.mp3$|^icon-.*\.png$|^(manifest\.webmanifest)$/.test(f)) fs.copyFileSync('../' + f, 'www/' + f);
 const put = (from, to, list) => {
   let s = fs.readFileSync('../' + from, 'utf8');
   for (const [a, b] of list) { if (s.split(a).length !== 2) throw new Error('找不到要改的地方：' + a.slice(0, 60)); s = s.replace(a, () => b); }

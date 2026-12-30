@@ -10,6 +10,6 @@
 
 - `index.html`：遊戲本體
 - `m1.mp3`、`m2.mp3`、`m3.mp3`：背景音樂「夜光」「雨天」「木盒」（原創曲，程式合成）
-- `mqtt.min.js`：連線用的 MQTT.js（MIT 授權，見 `mqtt-LICENSE.md`）
+- `mqtt.min.js`：備用的連線方式，目前沒有用到（MQTT.js，MIT 授權，見 `mqtt-LICENSE.md`）
 
-連線對戰透過公用的 MQTT 伺服器（broker.hivemq.com）轉送雙方的畫面資料。
+連線對戰透過自己的伺服器（`server/`，game.yilu-design.com）轉送雙方的畫面資料。
