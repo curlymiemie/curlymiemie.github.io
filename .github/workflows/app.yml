@@ -76,6 +76,15 @@ jobs:
           sleep 25; xcrun simctl io $D screenshot shots/ios-1.png
           xcrun simctl spawn $D launchctl list | grep curlymiemie
           swift ocr.swift shots/ios-1.png
+          # 第二次打開：自動進房間，確認 iPhone 版真的連得上線（只改模擬器這一份）
+          A=build/sim/Build/Products/Debug-iphonesimulator/App.app
+          node -e "const f='$A/public/index.html',fs=require('fs');let s=fs.readFileSync(f,'utf8');s+='<script>setTimeout(()=>{const g=i=>document.getElementById(i);g(\"bOnline\").click();g(\"inName\").value=\"CI\";g(\"bNewCode\").click();g(\"bJoin\").click()},3000)</'+'script>';fs.writeFileSync(f,s)"
+          xcrun simctl terminate $D io.github.curlymiemie.six
+          xcrun simctl install $D $A
+          xcrun simctl launch $D io.github.curlymiemie.six
+          sleep 30; xcrun simctl io $D screenshot shots/ios-2.png
+          swift ocr.swift shots/ios-2.png | tee shots/ios-2.txt
+          grep -qE "等待對手|已進入房間|Waiting for rival|in the room" shots/ios-2.txt
         shell: bash -eo pipefail {0}
       - uses: actions/upload-artifact@v4
         if: always()
