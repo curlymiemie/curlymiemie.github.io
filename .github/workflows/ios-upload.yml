@@ -14,7 +14,7 @@ jobs:
     env:
       KEY_ID: ${{ secrets.ASC_KEY_ID }}
       ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-      TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      TEAM_ID: Y8P3NR736G
     steps:
       - uses: actions/checkout@v4
       - name: 檢查資料有沒有放齊
@@ -24,7 +24,6 @@ jobs:
           ok=1
           [[ "$KEY_ID" =~ ^[A-Z0-9]{10}$ ]] || { echo "::error::ASC_KEY_ID 沒放或格式不對（10 碼英數字）"; ok=0; }
           [[ "$ISSUER_ID" =~ ^[0-9a-fA-F-]{36}$ ]] || { echo "::error::ASC_ISSUER_ID 沒放或格式不對（36 碼）"; ok=0; }
-          [[ "$TEAM_ID" =~ ^[A-Z0-9]{10}$ ]] || { echo "::error::APPLE_TEAM_ID 沒放或格式不對（10 碼英數字）"; ok=0; }
           umask 077; printf '%s\n' "$KEY_P8" > "$RUNNER_TEMP/key.p8"
           openssl pkey -in "$RUNNER_TEMP/key.p8" -noout 2>/dev/null || { echo "::error::ASC_KEY_P8 沒放或沒有整段貼上（要包含 BEGIN 和 END 那兩行）"; ok=0; }
           [ $ok = 1 ]
