@@ -2129,7 +2129,7 @@ function wsClient(base,name){ // 包成跟 mqtt 連線一樣的用法
   const h={},c={connected:false,on(e,f){(h[e]=h[e]||[]).push(f)},subscribe(){},publish(t,m){if(c.connected)w.send(m)},end(){dead=true;clearInterval(pg);clearTimeout(re);try{w.close()}catch(e){}},reconnect(){}};
   let w,dead=false,re=0,seen=0;const go=(e,...a)=>(h[e]||[]).forEach(f=>f(...a));
   const open=()=>{if(dead)return;const me=w=new WebSocket(base.replace(/\/$/,'')+'/r/'+name+'?d='+DEV);
-    me.onmessage=e=>{if(me!==w)return;seen=Date.now();if(e.data==='hi'){c.connected=true;go('connect')}else if(e.data==='name')badName();else if(e.data!=='pong')go('message','',e.data)};
+    me.onmessage=e=>{if(me!==w)return;seen=Date.now();if(e.data==='hi'){c.connected=true;c.up=Date.now();go('connect')}else if(e.data==='name')badName();else if(e.data!=='pong')go('message','',e.data)};
     me.onclose=e=>{if(me!==w)return;c.connected=false;if(SHUT[e.code]){dead=true;clearInterval(pg);go('shut',SHUT[e.code]);return}if(!dead){clearTimeout(re);re=setTimeout(open,1200)}}};
   const pg=setInterval(()=>{if(!c.connected)return;if(Date.now()-seen>35000){c.stream.destroy();return}w.send('ping')},15000);
   c.stream={destroy(){const o=w;w=null;c.connected=false;try{o.close()}catch(e){}clearTimeout(re);re=setTimeout(open,50)}};
@@ -2165,6 +2165,7 @@ function mqttApi(){return{join:async name=>{
   clis.forEach(c=>c.on('connect',()=>{if(!gone)setTimeout(pub,200)}));
   const hb=setInterval(()=>{if(document.hidden)return;const now=Date.now();if(!ECO||others.size&&now-lastPub>=4000)pub();let ch=false;for(const[k,o]of others)if(now-o.seen>12000){others.delete(k);ch=true}if(ch)fire()},1500);
   return{
+    lost:()=>navigator.onLine===false||!live().length||live().every(c=>Date.now()-(c.up||0)<3000), // 自己斷線，或剛剛才連回來
     onPeers(cb){cbs.add(cb);return()=>cbs.delete(cb)},
     peers(){return[...others.values()].map(o=>({peer:o.peer,sameTab:false,kind:'viewer',presence:o.presence}))},
     async presence(patch){Object.assign(mine,patch);if(Date.now()-lastPub>=(ECO?200:80))pub();else if(!timer)timer=setTimeout(()=>{timer=null;pub()},ECO?200:80)},
@@ -2261,7 +2262,7 @@ function oppPeer(){
   real.sort((a,b)=>rank(b)-rank(a)||(+b.presence.j||0)-(+a.presence.j||0));
   return(run&&!over&&real.find(p=>p.peer===net.oppPeer))||real[0]||null;
 }
-function oppLeft(){if(run&&!over){const me=Date.now()-(net.back||0)<20000;fx(P[0],me?'連線中斷了':'對手離線',0);endGame(true,me?2:true)}}
+function oppLeft(){if(run&&!over){const me=Date.now()-(net.back||0)<20000||!!(net.room&&net.room.lost&&net.room.lost());fx(P[0],me?'連線中斷了':'對手離線',0);endGame(true,me?2:true)}}
 function onPeers(){
   const o=oppPeer();
   if(!o){
