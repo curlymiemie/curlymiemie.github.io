@@ -1,9 +1,11 @@
 # 六捲咩疊疊消的連線伺服器
 
 Cloudflare Workers + Durable Objects。把同一間房兩支手機的訊息互相轉送，不使用儲存空間、不寫紀錄。
-**遊戲目前還沒有接上這台**，部署完成後再切換（見最下面）。
+**遊戲從 2026-12-30 起使用這台**（wss://game.yilu-design.com）。
 
-## 部署（需要 Node 22 以上，帳號是放 yilu-design.com 的那一個）
+Cloudflare 已經接上 GitHub：推上 `main` 就會自動重新部署這個資料夾。不要改 `wrangler.jsonc` 裡的名稱 `miemie6-relay` 和網址。
+
+## 手動部署（平常不需要；需要 Node 22 以上，帳號是放 yilu-design.com 的那一個）
 
 在這個 `server/` 資料夾：
 
@@ -42,7 +44,6 @@ Cloudflare Workers + Durable Objects。把同一間房兩支手機的訊息互�
 Cloudflare 對 WebSocket 訊息可能有折算，實際可能多很多，以後台顯示的用量為準。
 轉給對方的訊息不另外計算。超過免費上限時當天會連不上，不會扣錢，台灣時間早上 8 點重新計算。
 
-## 切換遊戲（部署並檢查正常之後，由遊戲那邊的對話做）
+## 切換遊戲
 
-`node switch.mjs` 會填好 `index.html` 的 `RELAY`、換 `sw.js` 版本、把 `privacy.html` 改成自己的伺服器。接著測試、推上 `main`、重新上傳 App。
-兩支手機都要更新到新版，才連得到彼此。
+已經用 `switch.mjs` 切換完成，不用再執行。兩支手機都要更新到新版，才連得到彼此。

@@ -2069,7 +2069,7 @@ function getRoom(){
 }
 function loadJs(src){return new Promise((res,rej)=>{const e=document.createElement('script');e.src=src;e.onload=res;e.onerror=rej;document.head.appendChild(e)})}
 // 自己的連線伺服器網址（wss://…），程式在 server/。空白就用公用的服務。
-const RELAY='';const ECO=!!(window.ZZ6_RELAY||RELAY);
+const RELAY='wss://game.yilu-design.com';const ECO=!!(window.ZZ6_RELAY||RELAY);
 function badName(){net.name='玩家';$('inName').value='';try{localStorage.removeItem('zz6name')}catch(e){}toast('這個暱稱不適合，對方看到的會是「玩家」')}
 const SHUT={4001:'這支手機在別的頁面進了同一間房',4003:'這間房已經有兩個人了',4008:'連線太頻繁'};
 function wsClient(base,name){ // 包成跟 mqtt 連線一樣的用法
