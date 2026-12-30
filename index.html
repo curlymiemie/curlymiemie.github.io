@@ -843,7 +843,7 @@ function endGame(win,left){
     }
     if(mode==='online'){
       const id=net.oppDev;
-      if(left===2)$('resT').textContent='連線中斷了';
+      if(left)$('resT').textContent=left===2?'連線中斷了':'對手離線';
       if(left)$('resP').textContent=left===2?'剛剛斷線了，這局不算戰績。':'對手離線了，這局不算戰績。';
       else if(id){const r=save.rec[id]=recOf(id,net.oppName)||{w:0,l:0};r.n=net.oppName;win?r.w++:r.l++;keepSave();$('resP').textContent='你和「'+net.oppName+'」：你 '+r.w+' 勝，對方 '+r.l+' 勝'}
     }
@@ -1436,7 +1436,7 @@ function start(m,d,l,rd){
   fit();
   spawn(P[0]);
   if(m==='cpu')spawn(P[1]);
-  if(m==='online'){P[1].st='remote';net.seenN=0;pushNet(true)}
+  if(m==='online'){P[1].st='remote';net.seenN=0;net.back=0;pushNet(true)}
   run=true;cd=3.2;cdLast='';
   if(!opt.pad){let h=$('gHint');if(!h){h=document.createElement('div');h.id='gHint';document.body.appendChild(h)}h.textContent='左右滑動＝移動 · 點左/右半邊＝旋轉 · 往下快滑＝落下';h.style.opacity=1;clearTimeout(h._t);h._t=setTimeout(()=>h.style.opacity=0,5000)}
   clearTimeout(prevT);initAudio();musStop();musStart();showTrk();
@@ -2096,7 +2096,7 @@ function mqttApi(){return{join:async name=>{
   const pub=()=>{lastPub=Date.now();try{cli.publish(topic,JSON.stringify({id,n:++num,p:mine}))}catch(e){}};
   const bye=()=>{try{cli.publish(topic,JSON.stringify({id,n:++num,bye:1}))}catch(e){}};
   // 手機切到別的程式再回來，舊連線多半已經斷了：馬上重連，也不要誤判對方離線
-  const onVis=()=>{if(document.hidden){hidAt=Date.now();return}if(!hidAt)return;const away=Date.now()-hidAt;hidAt=0;
+  const onVis=()=>{if(document.hidden){hidAt=Date.now();return}if(!hidAt)return;const away=Date.now()-hidAt;hidAt=0;if(away>10000)net.back=Date.now();
     for(const o of others.values())o.seen=Date.now();
     if(away>4000)clis.forEach(c=>{try{if(c.stream)c.stream.destroy();else c.reconnect()}catch(e){}});pub()};
   document.addEventListener('visibilitychange',onVis);addEventListener('pagehide',bye);
@@ -2191,7 +2191,7 @@ function oppPeer(){
   real.sort((a,b)=>rank(b)-rank(a)||(+b.presence.j||0)-(+a.presence.j||0));
   return(run&&!over&&real.find(p=>p.peer===net.oppPeer))||real[0]||null;
 }
-function oppLeft(){if(run&&!over){fx(P[0],'對手離線',0);endGame(true,true)}}
+function oppLeft(){if(run&&!over){const me=Date.now()-(net.back||0)<20000;fx(P[0],me?'連線中斷了':'對手離線',0);endGame(true,me?2:true)}}
 function onPeers(){
   const o=oppPeer();
   if(!o){
