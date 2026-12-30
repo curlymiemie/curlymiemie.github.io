@@ -1,0 +1,38 @@
+# 只測一件事：iPhone 點邀請連結，App 有沒有直接到連線畫面
+name: iPhone 邀請連結檢查
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/ios-link.yml']
+permissions:
+  contents: read
+jobs:
+  link:
+    runs-on: macos-15-intel
+    timeout-minutes: 35
+    defaults: { run: { working-directory: app, shell: 'bash -eo pipefail {0}' } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm ci && npm run ios
+      - name: 打包，畫面上多顯示收到的連結（只改這一份）
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_2[6-9]*.app | sort -V | tail -1)"
+          node -e "const f='ios/App/App/public/index.html',fs=require('fs');let s=fs.readFileSync(f,'utf8');s+='<div id=\"dbg\" style=\"position:fixed;left:0;right:0;bottom:40px;z-index:99;background:#fff;color:#000;font:22px Arial;padding:10px\">DBG start</div><script>{const d=document.getElementById(\"dbg\"),C=window.Capacitor;let ev=\"none\";try{C.addListener(\"App\",\"appUrlOpen\",x=>{ev=x&&x.url})}catch(e){ev=\"ERR \"+e.message}setInterval(async()=>{let l=\"none\";try{const r=await C.nativePromise(\"App\",\"getLaunchUrl\",{});l=r&&r.url||\"none\"}catch(e){l=\"ERR \"+(e.message||e)}d.textContent=\"DBG event \"+ev+\" launch \"+l+\" code \"+document.getElementById(\"inCode\").value+\" lobby \"+(document.getElementById(\"lobby\").hidden?\"closed\":\"open\")},1000)}</'+'script>';fs.writeFileSync(f,s)"
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -sdk iphonesimulator -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath build/sim CODE_SIGNING_ALLOWED=NO build | tail -3
+      - name: 點邀請連結
+        run: |
+          B=io.github.curlymiemie.six; D=$(xcrun simctl list devices available | grep -E "iPhone" | head -1 | grep -oE "[0-9A-F-]{36}")
+          swiftc -O ocr.swift -o ocr; xcrun simctl bootstatus $D -b; open -a Simulator --args -CurrentDeviceUDID $D || true
+          xcrun simctl install $D build/sim/Build/Products/Debug-iphonesimulator/App.app
+          look(){ xcrun simctl io $D screenshot s.png >/dev/null 2>&1; ./ocr s.png > s.txt; echo "--- $1"; cat s.txt; }
+          # 有跳出確認就按「打開」（在模擬器視窗按 Return）
+          yes(){ if grep -qiE "^.*(Open in|Cancel)" s.txt; then osascript -e 'tell application "Simulator" to activate' -e 'delay 1' -e 'tell application "System Events" to key code 36' || true; sleep 4; look "按了打開"; fi; }
+          hit(){ grep -q "$1" s.txt && grep -qi "lobby open" s.txt; }
+          xcrun simctl launch $D $B; for i in $(seq 12); do sleep 5; look "打開 $i"; grep -q "launch" s.txt && break; done
+          xcrun simctl openurl $D 'miemie6://join?r=ABC234'; W=0; for i in $(seq 12); do sleep 5; look "開著點 $i"; yes; hit ABC234 && { W=1; break; }; done
+          xcrun simctl terminate $D $B; sleep 2
+          xcrun simctl openurl $D 'miemie6://join?r=QWE567'; C=0; for i in $(seq 15); do sleep 5; look "關著點 $i"; yes; hit QWE567 && { C=1; break; }; done
+          echo "結果：開著=$W 關著=$C"; [ $W$C = 11 ]
