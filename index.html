@@ -607,6 +607,7 @@ function hints(g){
   for(const h of out){const k=h.miss.map(([a,b])=>a*XW+b);if(k.some(x=>used.has(x)))continue;k.forEach(x=>used.add(x));res.push(h);if(res.length>=3)break}
   return res;
 }
+function hintsOf(p){let k='';for(let r=0;r<LIM;r++)for(let X=r&1;X<XW;X+=2){const b=p.g[r][X];k+=!b?'.':b.die?'x':b.c<0?'s':b.c}for(let r=LIM;r<RN;r++)for(let X=r&1;X<XW;X+=2)k+=p.g[r][X]?'o':'.';if(p.hk!==k){p.hk=k;p.hv=hints(p.g)}return p.hv}
 function guide(p){
   const pc=p.pc;const key=pc.X+'|'+pc.b.map(q=>q.a).join('');if(p.gk===key)return p.gc;p.gk=key;
   const n=nest(p.g,pc.X,pc.b);if(!n)return p.gc=null;p.gn=n;
@@ -1648,7 +1649,7 @@ function drawBoard(p,remote){
     }
     if(!remote&&opt.guide){
       const gc=guide(p)||[],land=new Map(gc.map(([r,x,c])=>[r*XW+x,c]));
-      const hs=moving(p)?[]:hints(p.g);
+      const hs=moving(p)?[]:hintsOf(p);
       ctx.save();ctx.lineJoin='round';ctx.lineCap='round';
       for(const h of hs)for(const[r,x]of h.miss){
         const hit=land.get(r*XW+x)===h.c;
@@ -1863,8 +1864,9 @@ if(window.ResizeObserver){let th=0;new ResizeObserver(()=>{const h=$('tip').offs
 /* ---------- loop ---------- */
 let last=performance.now(),netT=0;
 let errN=0;
+let busy=0;const idleMs=now=>{if(run&&!paused||fly.length)busy=now;return now-busy<4000?0:!$('mapOv').hidden?250:66};
 function frame(now){
-  requestAnimationFrame(frame);
+  const w=idleMs(now);if(w)setTimeout(()=>requestAnimationFrame(frame),w);else requestAnimationFrame(frame);
   try{tick(now)}catch(e){if(errN++<3)console.error('frame',e);[cv1,cv2].forEach(c=>{const x=c.getContext('2d');if(x.reset)x.reset();else{x.setTransform(1,0,0,1,0,0);x.globalAlpha=1}})}
 }
 function tick(now){
@@ -2142,7 +2144,7 @@ $('bNewCode').onclick=()=>{$('inCode').value=randCode()};
 $('bLobbyBack').onclick=()=>{$('lobby').hidden=true;$('menu').hidden=false};
 let joining=false;
 $('bJoin').onclick=async()=>{
-  if(joining)return;joining=true;try{await joinRoom()}finally{joining=false}
+  if(joining||$('lobby').hidden)return;joining=true;try{await joinRoom()}finally{joining=false}
 };
 async function joinRoom(){
   const code=$('inCode').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
