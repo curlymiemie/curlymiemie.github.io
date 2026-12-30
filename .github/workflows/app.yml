@@ -78,13 +78,14 @@ jobs:
           swift ocr.swift shots/ios-1.png
           # 第二次打開：自動進房間，確認 iPhone 版真的連得上線（只改模擬器這一份）
           A=build/sim/Build/Products/Debug-iphonesimulator/App.app
-          node -e "const f='$A/public/index.html',fs=require('fs');let s=fs.readFileSync(f,'utf8');s+='<script>setTimeout(()=>{const g=i=>document.getElementById(i);g(\"bOnline\").click();g(\"inName\").value=\"CI\";g(\"bNewCode\").click();g(\"bJoin\").click()},3000)</'+'script>';fs.writeFileSync(f,s)"
+          node -e "const f='$A/public/index.html',fs=require('fs');let s=fs.readFileSync(f,'utf8');s+='<div id=\"dbg\" style=\"position:fixed;left:0;right:0;bottom:30px;z-index:99;background:#fff;color:#000;font:26px Arial;padding:8px;text-align:center\">Music waiting</div><script>{const o=AudioBufferSourceNode.prototype.start;AudioBufferSourceNode.prototype.start=function(...a){document.getElementById(\"dbg\").textContent=\"Music playing \"+Math.round(this.buffer.duration)+\" seconds\";return o.apply(this,a)}}setTimeout(()=>{const g=i=>document.getElementById(i);g(\"bOnline\").click();g(\"inName\").value=\"CI\";g(\"bNewCode\").click();g(\"bJoin\").click()},3000)</'+'script>';fs.writeFileSync(f,s)"
           xcrun simctl terminate $D io.github.curlymiemie.six
           xcrun simctl install $D $A
           xcrun simctl launch $D io.github.curlymiemie.six
           sleep 30; xcrun simctl io $D screenshot shots/ios-2.png
           swift ocr.swift shots/ios-2.png | tee shots/ios-2.txt
           grep -qiE "等待對手|已進入房間|waiting for your rival|you.re in" shots/ios-2.txt
+          grep -qi "music playing" shots/ios-2.txt  # 內建音樂真的讀得到、有開始播
           # 邀請連結：iPhone 認得 miemie6:// 才會成功（會跳出「要打開嗎」的確認）
           xcrun simctl openurl $D 'miemie6://join?r=ABC234'
           sleep 5; xcrun simctl io $D screenshot shots/ios-3.png; swift ocr.swift shots/ios-3.png
