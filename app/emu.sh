@@ -6,6 +6,12 @@ adb shell am start -W -n io.github.curlymiemie.six/.MainActivity
 sleep 20; adb exec-out screencap -p > shots/android-1.png
 adb forward tcp:9222 localabstract:webview_devtools_remote_$(adb shell pidof io.github.curlymiemie.six | tr -d '\r')
 node check.mjs
+# 真的點一次邀請連結，要直接到連線畫面而且房間碼填好（開著的時候、關掉的時候都試）
+adb shell "am start -W -a android.intent.action.VIEW -d 'miemie6://join?r=ABC234'"; sleep 4; node invite.mjs ABC234
+adb shell am force-stop io.github.curlymiemie.six
+adb shell "am start -W -a android.intent.action.VIEW -d 'miemie6://join?r=QWE567'"; sleep 15
+adb forward tcp:9222 localabstract:webview_devtools_remote_$(adb shell pidof io.github.curlymiemie.six | tr -d '\r')
+node invite.mjs QWE567
 # 模擬器偶爾會自己斷線，重新接上再拍
 adb reconnect offline || true; timeout 60 adb wait-for-device
 adb exec-out screencap -p > shots/android-2.png

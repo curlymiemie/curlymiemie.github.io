@@ -85,6 +85,9 @@ jobs:
           sleep 30; xcrun simctl io $D screenshot shots/ios-2.png
           swift ocr.swift shots/ios-2.png | tee shots/ios-2.txt
           grep -qiE "等待對手|已進入房間|waiting for your rival|you.re in" shots/ios-2.txt
+          # 邀請連結：iPhone 認得 miemie6:// 才會成功（會跳出「要打開嗎」的確認）
+          xcrun simctl openurl $D 'miemie6://join?r=ABC234'
+          sleep 5; xcrun simctl io $D screenshot shots/ios-3.png; swift ocr.swift shots/ios-3.png
         shell: bash -eo pipefail {0}
       - uses: actions/upload-artifact@v4
         if: always()
