@@ -128,7 +128,7 @@ body.nopad main{touch-action:none}
 body.ovl main{position:relative}
 body.ovl #oppBox{position:absolute;opacity:.9;transition:opacity .2s;pointer-events:none;z-index:2}
 body.ovl #oppName{position:absolute;left:4px;top:2px;font-size:12px}
-.chip{font-style:normal;display:inline-flex;align-items:center;gap:3px;margin-right:9px;vertical-align:middle}.chip u{text-decoration:none;font-weight:800;font-size:19px;color:var(--ink)}.chip canvas{flex:none}.chip.ok u{color:var(--tl)}.chip.rd{font-weight:800;color:#ff8a7a;font-size:15px}.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}body.av #tip{padding-top:5px;padding-bottom:5px}body.av #tip b{line-height:1.3}body.nxt #side{display:none}body.nxt #tip .nxf{flex:none;margin:0;padding:2px 4px}body.av #tipM{display:flex;flex-wrap:wrap;align-items:center;min-height:28px}
+.chip{font-style:normal;display:inline-flex;align-items:center;gap:3px;margin-right:9px;vertical-align:middle}.chip u{text-decoration:none;font-weight:800;font-size:19px;color:var(--ink)}.chip u[data-w]{display:inline-block;text-align:left}.chip u[data-w]::before,.chip u[data-w]::after{display:block;height:0;overflow:hidden;visibility:hidden;content:'✓'}.chip u[data-w]::after{content:attr(data-w)}.chip canvas{flex:none}.chip.ok u{color:var(--tl)}.chip.rd{font-weight:800;color:#ff8a7a;font-size:15px;display:inline-grid;margin:0}.chip.rd em{font-style:normal;grid-area:1/1}.chip.rd em+em{visibility:hidden}body.av #tipT{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px}.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}body.av #tip{padding-top:5px;padding-bottom:5px}body.av #tip b{line-height:1.3}body.nxt #side{display:none}body.nxt #tip .nxf{flex:none;margin:0;padding:2px 4px}body.av #tipM{display:flex;flex-wrap:wrap;align-items:center;min-height:28px}
 .gl{display:flex;align-items:center;gap:12px;min-height:56px;padding:6px 12px;margin:8px 0;border-radius:14px;border:1px solid var(--line);background:var(--glass)}.gl canvas{flex:none}.gl span{flex:1;font-size:16px;font-weight:700}.gl b{font-size:26px;color:var(--gold)}#advM{font-size:17px;font-weight:700;color:var(--ink)}#advX{color:#ff8a7a;font-weight:700;min-height:0}#advX:empty{display:none}
 #mapOv{padding:0;flex-direction:column;align-items:stretch;justify-content:flex-start;background:var(--deep);-webkit-backdrop-filter:none;backdrop-filter:none}#mapH{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 14px) 8px calc(env(safe-area-inset-left) + 14px);background:var(--card,#2b2163);box-shadow:0 4px 14px rgba(0,0,0,.35);z-index:2}#mapH .sel{flex:1;min-width:0;font-size:18px}#mapH .sel::after{content:' ▾';color:var(--gold)}#mapH span{font-weight:800;color:var(--gold);font-size:19px;white-space:nowrap}
 #mapS{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;position:relative}.wd{position:relative;margin:0 auto;overflow:hidden}.art{position:absolute;left:0;top:0;width:100%;height:100%}
@@ -1140,12 +1140,12 @@ const bombSpr=(c,s)=>mkSpr('bomb'+c,s,(x,s)=>{x.drawImage(spr(c,s),0,0);unit(x,s
 const ballSpr=(b,S)=>b.c===-2?b.k==='m'?ironSpr(b.hp||1,S):stoneSpr(S):b.c===-3?b.hp>1?thickSpr(b.ic,S):iceSpr(b.ic,S):b.c===-4?chestSpr(S):b.c===-5?vineSpr(S):b.star?starSpr(b.c,S):b.bm?bombSpr(b.c,S):spr(b.c,S);
 
 function advChips(box,L,n,s){
-  box.innerHTML='';for(const q of L.g){const e=document.createElement('i'),c=document.createElement('canvas'),b=document.createElement('u'),v=n?advLeft(q,n):q.n;advIcon(c,q,s||26);e.className='chip'+(v?'':' ok');b.textContent=v?v:'✓';e.append(c,b);box.appendChild(e)}
+  box.innerHTML='';for(const q of L.g){const e=document.createElement('i'),c=document.createElement('canvas'),b=document.createElement('u'),v=n?advLeft(q,n):q.n;advIcon(c,q,s||26);e.className='chip'+(v?'':' ok');b.textContent=v?v:'✓';if(n)b.dataset.w=q.n;e.append(c,b);box.appendChild(e)}
 }
 function advTip(){
   const A=adv;if(!A||A.L.vs)return;const left=A.mv-A.used,rk=A.L.k?A.L.k-A.used%A.L.k:0,key=left+'|'+rk+'|'+A.L.g.map(q=>advLeft(q,A.n)).join();if(A.key===key)return;A.key=key;
   $('tipT').textContent='剩 '+left+' 組';$('tipT').style.color=left<=3?'#ff7a6b':'';advChips($('tipM'),A.L,A.n);
-  if(rk){const e=document.createElement('i');e.className='chip rd';e.textContent=rk===1?'突襲來了':'突襲 '+rk;$('tipM').appendChild(e)}
+  if(rk){const e=document.createElement('i');e.className='chip rd';for(const t of[rk===1?'突襲來了':'突襲 '+rk,'突襲來了']){const m=document.createElement('em');m.textContent=t;e.appendChild(m)}$('tipT').appendChild(e)}
 }
 function advStart(i){
   const L=advLv(i),h=save.af&&save.af[0]===i?Math.min(4,save.af[1]/3|0):0,A={L,n:advNew(),used:0,mv:L.mv+5*h,h};
@@ -1413,8 +1413,10 @@ function showPz(){
   $('pzSum').textContent='用指定的珠子排出造型。已解開 '+save.pz.length+' / '+PZ.length+' 題。';
   const n=L.querySelector('.now');if(n)n.scrollIntoView({block:'center'});
 }
-function closeTip(){itEnd();document.body.classList.remove('tp','pz1','av');$('tipT').style.color='';$('tip').hidden=true;$('tipC').hidden=true;$('bTipH').hidden=$('bTipR').hidden=true}
-function openTip(){$('tip').hidden=false;document.body.classList.add('tp');document.body.classList.toggle('pz1',!!puz&&PZ[puz.i].p.length===1);document.body.classList.toggle('av',!!adv);fit();requestAnimationFrame(fit)}
+// 資訊列在同一關裡只會變高、不會變矮，盤面才不會忽大忽小
+function tipLock(){const t=$('tip');if(!t.hidden&&(adv||puz)&&!document.body.classList.contains('land'))t.style.minHeight=t.offsetHeight+'px'}
+function closeTip(){itEnd();$('tip').style.minHeight='';document.body.classList.remove('tp','pz1','av');$('tipT').style.color='';$('tip').hidden=true;$('tipC').hidden=true;$('bTipH').hidden=$('bTipR').hidden=true}
+function openTip(){$('tip').style.minHeight='';$('tip').hidden=false;document.body.classList.add('tp');document.body.classList.toggle('pz1',!!puz&&PZ[puz.i].p.length===1);document.body.classList.toggle('av',!!adv);fit();requestAnimationFrame(()=>{tipLock();fit()})}
 
 /* ---------- 今日挑戰：同一天大家拿到的珠子順序都一樣 ---------- */
 const DLEN=120;
@@ -1906,8 +1908,8 @@ function fit0(){
   size(cv1,w1,w1*AR);if(!solo)size(cv2,w2,w2*AR);
   $('side').style.height='';
 }
-addEventListener('resize',fit);
-if(window.ResizeObserver){let th=0;new ResizeObserver(()=>{const h=$('tip').offsetHeight;if(h!==th){th=h;if(mode)fit()}}).observe($('tip'))}
+let fitW=innerWidth;addEventListener('resize',()=>{if(innerWidth!==fitW){fitW=innerWidth;$('tip').style.minHeight='';fit();tipLock()}fit()});
+if(window.ResizeObserver){let th=0;new ResizeObserver(()=>{tipLock();const h=$('tip').offsetHeight;if(h!==th){th=h;if(mode)fit()}}).observe($('tip'))}
 
 /* ---------- loop ---------- */
 let last=performance.now(),netT=0;

@@ -1,7 +1,7 @@
 {
   "name": "miemie-six-app",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "scripts": {
     "www": "node www.mjs",
     "android": "npm run www && cap add android && node native.mjs android && capacitor-assets generate --android --iconBackgroundColor \"#1c2134\" --splashBackgroundColor \"#15171f\"",
