@@ -11,3 +11,8 @@ adb shell pidof $I >/dev/null
 adb shell dumpsys activity activities | grep -m1 -E "(ResumedActivity|topResumedActivity).*$I"
 grep -E "Capacitor.*(Loading app|Console)|chromium.*CONSOLE" out/log.txt | tail -5 || true
 echo "檢查｜正式版打得開，沒有當機"
+# 在首頁按返回鍵：縮到背景，但沒有被關掉
+adb shell input keyevent 4; sleep 3
+if adb shell dumpsys activity activities | grep -m1 -E "(ResumedActivity|topResumedActivity).*$I"; then echo "::error::按返回鍵沒反應"; exit 1; fi
+adb shell pidof $I >/dev/null
+echo "檢查｜首頁按返回鍵會縮到背景"

@@ -18,7 +18,7 @@ put('index.html', 'index.html', [
   // 從邀請連結（miemie6://join?r=房間碼）打開 App：直接到連線畫面
   ['requestAnimationFrame(frame);\n}\n</script>', `requestAnimationFrame(frame);
 {const C=window.Capacitor;let was='',at=0;const go=x=>{const u=x&&x.url||'';if(!/^miemie6:/.test(u)||u===was&&Date.now()-at<4000)return;was=u;at=Date.now();openInvite(u.split('?')[1]||'')};
-if(C&&C.addListener)try{C.addListener('App','appUrlOpen',go);C.nativePromise('App','getLaunchUrl',{}).then(go,()=>{})}catch(e){}}
+if(C&&C.addListener)try{C.addListener('App','appUrlOpen',go);C.nativePromise('App','getLaunchUrl',{}).then(go,()=>{});C.addListener('App','backButton',()=>{if(!goBack())C.nativePromise('App','minimizeApp',{}).catch(()=>{})})}catch(e){}}
 }
 </script>`],
   ['const EN={', 'const EN={"隱私權說明":"Privacy policy",'],
