@@ -2,6 +2,7 @@
 set -euo pipefail
 I=io.github.curlymiemie.six
 adb install -r out/universal.apk
+adb shell cmd overlay enable com.android.internal.systemui.navbar.threebutton || true
 adb logcat -c
 adb shell monkey -p $I -c android.intent.category.LAUNCHER 1 >/dev/null
 sleep 25
@@ -11,6 +12,7 @@ adb shell pidof $I >/dev/null
 adb shell dumpsys activity activities | grep -m1 -E "(ResumedActivity|topResumedActivity).*$I"
 grep -E "Capacitor.*(Loading app|Console)|chromium.*CONSOLE" out/log.txt | tail -5 || true
 echo "檢查｜正式版打得開，沒有當機"
+node bars.mjs
 # 在首頁按返回鍵：縮到背景，但沒有被關掉
 f() { adb shell dumpsys window | grep -m1 mCurrentFocus; }
 echo "檢查｜按之前 $(f)"
