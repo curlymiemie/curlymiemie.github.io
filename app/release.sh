@@ -12,7 +12,12 @@ adb shell dumpsys activity activities | grep -m1 -E "(ResumedActivity|topResumed
 grep -E "Capacitor.*(Loading app|Console)|chromium.*CONSOLE" out/log.txt | tail -5 || true
 echo "檢查｜正式版打得開，沒有當機"
 # 在首頁按返回鍵：縮到背景，但沒有被關掉
+f() { adb shell dumpsys window | grep -m1 mCurrentFocus; }
+echo "檢查｜按之前 $(f)"
+# 模擬器很慢時，系統自己的提示會蓋在上面，先把它關掉
+for i in 1 2 3; do f | grep -q "$I" && break; adb shell input keyevent 4; sleep 3; done
 adb shell input keyevent 4; sleep 3
+echo "檢查｜按之後 $(f)"
 if adb shell dumpsys activity activities | grep -m1 -E "(ResumedActivity|topResumedActivity).*$I"; then echo "::error::按返回鍵沒反應"; exit 1; fi
 adb shell pidof $I >/dev/null
 echo "檢查｜首頁按返回鍵會縮到背景"
