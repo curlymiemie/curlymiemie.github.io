@@ -2,6 +2,8 @@
 set -euo pipefail
 I=io.github.curlymiemie.six
 adb install -r out/universal.apk
+# 模擬器自己的桌面有時會當掉，跳出提示蓋住遊戲；不要顯示（遊戲自己當掉，上面下面都另外有查）
+adb shell settings put global hide_error_dialogs 1
 adb shell cmd overlay enable com.android.internal.systemui.navbar.threebutton || true
 adb logcat -c
 adb shell monkey -p $I -c android.intent.category.LAUNCHER 1 >/dev/null
@@ -23,3 +25,5 @@ echo "檢查｜按之後 $(f)"
 if adb shell dumpsys activity activities | grep -m1 -E "(ResumedActivity|topResumedActivity).*$I"; then echo "::error::按返回鍵沒反應"; exit 1; fi
 adb shell pidof $I >/dev/null
 echo "檢查｜首頁按返回鍵會縮到背景"
+adb logcat -d > out/log2.txt
+if grep -E "FATAL EXCEPTION|ANR in $I" out/log2.txt; then echo "::error::正式版當掉了"; exit 1; fi
