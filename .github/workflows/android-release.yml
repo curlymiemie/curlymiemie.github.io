@@ -57,7 +57,9 @@ jobs:
           jarsigner -keystore "$K" -storetype PKCS12 -storepass:env KEY_PASS -sigalg SHA256withRSA -digestalg SHA-256 -signedjar "$A" android/app/build/outputs/bundle/release/app-release.aab upload >/dev/null
           echo "檢查｜簽章指紋 $(keytool -list -v -keystore "$K" -storetype PKCS12 -storepass:env KEY_PASS -alias upload | grep -m1 'SHA256:')"
           # 在模擬器試開用的同一包內容（用模擬器自己的臨時簽章）
-          java -jar "$RUNNER_TEMP/bundletool.jar" build-apks --bundle="$A" --output=out/u.apks --mode=universal
+          D="$RUNNER_TEMP/debug.p12"
+          keytool -genkeypair -keystore "$D" -storetype PKCS12 -storepass android -alias debug -keyalg RSA -keysize 2048 -validity 30 -dname CN=Debug 2>/dev/null
+          java -jar "$RUNNER_TEMP/bundletool.jar" build-apks --bundle="$A" --output=out/u.apks --mode=universal --ks="$D" --ks-pass=pass:android --ks-key-alias=debug
           unzip -oq out/u.apks universal.apk -d out
       - name: 檢查檔案
         run: |
