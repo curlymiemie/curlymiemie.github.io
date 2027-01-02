@@ -16,6 +16,7 @@ adb shell am force-stop io.github.curlymiemie.six
 adb shell "am start -W -a android.intent.action.VIEW -d 'miemie6://join?r=QWE567'"; sleep 15
 adb forward tcp:9222 localabstract:webview_devtools_remote_$(adb shell pidof io.github.curlymiemie.six | tr -d '\r')
 node invite.mjs QWE567
+I=io.github.curlymiemie.six; . ./clr.sh; clr
 node back.mjs
 # 模擬器偶爾會自己斷線，重新接上再拍
 adb reconnect offline || true; timeout 60 adb wait-for-device

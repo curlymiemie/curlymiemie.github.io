@@ -18,8 +18,8 @@ node bars.mjs
 # 在首頁按返回鍵：縮到背景，但沒有被關掉
 f() { adb shell dumpsys window | grep -m1 mCurrentFocus; }
 echo "檢查｜按之前 $(f)"
-# 模擬器很慢時，系統自己的提示會蓋在上面，先把它關掉
-for i in 1 2 3; do f | grep -q "$I" && break; adb shell input keyevent 4; sleep 3; done
+. ./clr.sh
+clr
 adb shell input keyevent 4; sleep 3
 echo "檢查｜按之後 $(f)"
 if adb shell dumpsys activity activities | grep -m1 -E "(ResumedActivity|topResumedActivity).*$I"; then echo "::error::按返回鍵沒反應"; exit 1; fi
